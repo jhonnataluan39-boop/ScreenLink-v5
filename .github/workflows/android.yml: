@@ -1,0 +1,48 @@
+
+name: Build ScreenLink Rotation Fix
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Verificar estrutura
+        run: |
+          ls -la
+          test -f ScreenLink/settings.gradle.kts
+          test -f ScreenLink/app/build.gradle.kts
+
+      - name: Compilar APK
+        run: |
+          gradle -p ScreenLink assembleDebug
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenLink-Rotation-APK
+          path: ScreenLink/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
