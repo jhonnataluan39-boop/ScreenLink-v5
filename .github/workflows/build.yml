@@ -30,19 +30,23 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Extrair projeto
+        run: |
+          unzip -o ScreenLink-Rotation-Fix-v1.2.zip -d extracted
+
       - name: Verificar estrutura
         run: |
-          ls -la
-          test -f ScreenLink/settings.gradle.kts
-          test -f ScreenLink/app/build.gradle.kts
+          ls -la extracted/ScreenLink
+          test -f extracted/ScreenLink/settings.gradle.kts
+          test -f extracted/ScreenLink/app/build.gradle.kts
 
       - name: Compilar APK
         run: |
-          gradle -p ScreenLink assembleDebug
+          gradle -p extracted/ScreenLink assembleDebug
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: ScreenLink-Rotation-APK
-          path: ScreenLink/app/build/outputs/apk/debug/*.apk
+          path: extracted/ScreenLink/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
